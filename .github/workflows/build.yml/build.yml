@@ -1,0 +1,40 @@
+name: Build Minecraft 1.12.2 mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '4.10.3'
+
+      - name: Unpack mod source
+        run: |
+          mkdir project
+          unzip UgarNaMonstrov_Forge_1.12.2_source.zip -d project
+
+      - name: Build mod
+        working-directory: project
+        run: gradle build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: UgarNaMonstrov-1.12.2
+          path: project/build/libs/*.jar
+          if-no-files-found: error
